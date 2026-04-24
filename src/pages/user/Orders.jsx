@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { orderAPI } from '../../utils/api'
 import { Navigate } from 'react-router-dom'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import PaginationBar from '../../components/common/PaginationBar'
 import { Package, Eye } from 'lucide-react'
 
 const Orders = () => {
@@ -82,7 +83,7 @@ const Orders = () => {
                       Placed on {new Date(order.createdAt).toLocaleDateString()}
                     </p>
                     <p className="text-sm sm:text-base text-gray-600">
-                      {order.orderItems?.length || 0} item(s) • ₹{parseFloat(order.totalAmount).toLocaleString()}
+                      {order.orderItems?.length || 0} item(s)
                     </p>
                   </div>
                   <Link
@@ -97,23 +98,13 @@ const Orders = () => {
             ))}
 
             {totalPages > 1 && (
-              <div className="flex justify-center gap-2 mt-8">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Previous
-                </button>
-                <span className="px-4 py-2">Page {page} of {totalPages}</span>
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Next
-                </button>
-              </div>
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                onPrevious={() => setPage((p) => Math.max(1, p - 1))}
+                onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="mt-8"
+              />
             )}
           </div>
         )}

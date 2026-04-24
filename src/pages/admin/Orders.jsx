@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Eye } from 'lucide-react'
 import { adminOrderAPI } from '../../utils/api'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import PaginationBar from '../../components/common/PaginationBar'
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([])
@@ -88,7 +89,6 @@ const AdminOrders = () => {
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Order ID</th>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Customer</th>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Items</th>
-                  <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Amount</th>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Status</th>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Date</th>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-sm font-semibold text-gray-900">Actions</th>
@@ -111,9 +111,6 @@ const AdminOrders = () => {
                         ? order.orderItems.length
                         : (order.orderItems || []).length}{' '}
                       item(s)
-                    </td>
-                    <td className="px-4 md:px-6 py-3 md:py-4 text-sm font-semibold text-gray-900">
-                      ₹{parseFloat(order.totalAmount || 0).toLocaleString()}
                     </td>
                     <td className="px-4 md:px-6 py-3 md:py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.status)}`}>
@@ -145,24 +142,13 @@ const AdminOrders = () => {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-4 md:p-6 border-t bg-gray-50">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-white transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Previous
-              </button>
-              <span className="px-5 py-2 text-sm sm:text-base text-gray-700">
-                Page {page} of {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-white transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Next
-              </button>
+            <div className="border-t bg-gradient-to-b from-gray-50 to-stone-50/80 p-4 md:p-6">
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                onPrevious={() => setPage((p) => Math.max(1, p - 1))}
+                onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+              />
             </div>
           )}
         </div>

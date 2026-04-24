@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { adminAPI } from '../../utils/api'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import PaginationBar from '../../components/common/PaginationBar'
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([])
@@ -89,24 +90,13 @@ const AdminUsers = () => {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-3 p-4 md:p-6 border-t bg-gray-50">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-white transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Previous
-              </button>
-              <span className="px-5 py-2 text-sm sm:text-base text-gray-700">
-                Page {page} of {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-white transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Next
-              </button>
+            <div className="border-t bg-gradient-to-b from-gray-50 to-stone-50/80 p-4 md:p-6">
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                onPrevious={() => setPage((p) => Math.max(1, p - 1))}
+                onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+              />
             </div>
           )}
         </div>

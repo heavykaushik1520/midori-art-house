@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { useCart } from '../../contexts/CartContext'
 import { checkoutAPI, orderAPI } from '../../utils/api'
 import { IMAGE_BASE_URL } from '../../utils/api'
 import { Navigate } from 'react-router-dom'
@@ -11,7 +10,6 @@ import LoadingSpinner from '../../components/common/LoadingSpinner'
 
 const Checkout = () => {
   const { isAuthenticated } = useAuth()
-  const { cart, getCartTotal } = useCart()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(false)
   const [summary, setSummary] = useState(null)
@@ -99,10 +97,6 @@ const Checkout = () => {
   if (!summary) {
     return <LoadingSpinner />
   }
-
-  const total = getCartTotal()
-  const shipping = total > 1000 ? 0 : 50
-  const finalTotal = total + shipping
 
   return (
     <div className="section-padding bg-gray-50 min-h-screen">
@@ -251,24 +245,12 @@ const Checkout = () => {
                     <div className="flex-1">
                       <p className="font-semibold text-sm">{item.title}</p>
                       <p className="text-gray-600 text-sm">Qty: {item.quantity}</p>
-                      <p className="text-primary-600 font-semibold">₹{item.total}</p>
                     </div>
                   </div>
                 ))}
-                <div className="border-t pt-4 space-y-2">
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Subtotal</span>
-                    <span className="font-semibold">₹{summary.subtotal}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Shipping</span>
-                    <span className="font-semibold">{summary.shipping === '0.00' ? 'Free' : `₹${summary.shipping}`}</span>
-                  </div>
-                  <div className="flex justify-between text-xl font-bold pt-2 border-t">
-                    <span>Total</span>
-                    <span className="text-primary-600">₹{summary.totalAmount}</span>
-                  </div>
-                </div>
+                <p className="border-t pt-4 text-sm text-gray-500">
+                  Amounts are not shown at checkout — this site is for enquiries only.
+                </p>
               </div>
             </div>
           </div>

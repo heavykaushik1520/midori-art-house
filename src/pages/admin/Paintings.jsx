@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Edit, Trash2 } from 'lucide-react'
 import { productAPI, IMAGE_BASE_URL } from '../../utils/api'
 import toast from 'react-hot-toast'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
+import PaginationBar from '../../components/common/PaginationBar'
 import { usePaginatedSearchParams } from '../../hooks/usePaginatedSearchParams'
+import AdminLegacyOrderButtons from '../../components/admin/AdminLegacyOrderButtons'
 
 const AdminPaintings = () => {
   const [paintings, setPaintings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [reorderingId, setReorderingId] = useState(null)
   const [totalPages, setTotalPages] = useState(1)
   const navigate = useNavigate()
   const { page, goToPage } = usePaginatedSearchParams(totalPages, loading)
@@ -20,7 +23,12 @@ const AdminPaintings = () => {
   const loadPaintings = async () => {
     try {
       setLoading(true)
-      const response = await productAPI.getPaintings({ page, limit: 12 })
+      const response = await productAPI.getPaintings({
+        page,
+        limit: 12,
+        sortBy: 'displayOrder',
+        sortOrder: 'ASC',
+      })
       const data = response.data.data || response.data
       setPaintings(data.paintings || [])
       setTotalPages(data.totalPages || 1)
@@ -51,6 +59,20 @@ const AdminPaintings = () => {
     }
   }
 
+  const handleMoveOrder = async (id, direction) => {
+    try {
+      setReorderingId(id)
+      const { data } = await productAPI.movePaintingOrder(id, direction)
+      if (data?.unchanged) toast(data.message || 'No change')
+      else toast.success(data?.message || 'Order updated')
+      loadPaintings()
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update order')
+    } finally {
+      setReorderingId(null)
+    }
+  }
+
   if (loading && paintings.length === 0) {
     return <LoadingSpinner />
   }
@@ -58,7 +80,15 @@ const AdminPaintings = () => {
   return (
     <div className="max-w-full">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 md:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 uppercase">Paintings</h1>
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 uppercase">Paintings</h1>
+          <Link
+            to="/admin/product-order?tab=paintings"
+            className="mt-2 inline-block text-sm font-medium text-primary-700 hover:underline"
+          >
+            Drag-and-drop order (all paintings on one page)
+          </Link>
+        </div>
         <button onClick={handleCreate} className="btn-primary flex items-center gap-2 w-full sm:w-auto justify-center">
           <Plus size={20} />
           <span>Add Painting</span>
@@ -95,8 +125,12 @@ const AdminPaintings = () => {
                     />
                   </div>
                   <div className="p-4 md:p-5">
-                    <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2 min-h-[3rem] uppercase text-sm md:text-base">{painting.title}</h3>
-                    <p className="text-primary-600 font-bold mb-4 text-base md:text-lg">₹{parseFloat(painting.price).toLocaleString()}</p>
+                    <AdminLegacyOrderButtons
+                      disabled={reorderingId === painting.id}
+                      onMoveUp={() => handleMoveOrder(painting.id, 'up')}
+                      onMoveDown={() => handleMoveOrder(painting.id, 'down')}
+                    />
+                    <h3 className="font-semibold text-gray-900 mb-4 line-clamp-2 min-h-[3rem] uppercase text-sm md:text-base">{painting.title}</h3>
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEdit(painting)}
@@ -118,25 +152,13 @@ const AdminPaintings = () => {
             })}
           </div>
 
-          {totalPages > 1 && (
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-3 mt-6 md:mt-8">
-              <button
-                onClick={() => goToPage((p) => p - 1)}
-                disabled={page === 1}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Previous
-              </button>
-              <span className="px-5 py-2 text-sm sm:text-base text-gray-700">Page {page} of {totalPages}</span>
-              <button
-                onClick={() => goToPage((p) => p + 1)}
-                disabled={page === totalPages}
-                className="px-5 py-2 border rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-colors text-sm sm:text-base w-full sm:w-auto"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            onPrevious={() => goToPage((p) => p - 1)}
+            onNext={() => goToPage((p) => p + 1)}
+            className="mt-6 md:mt-8"
+          />
         </>
       )}
     </div>

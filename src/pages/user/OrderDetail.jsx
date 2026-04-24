@@ -132,14 +132,6 @@ const OrderDetail = () => {
                   <div className="flex-1">
                     <h4 className="font-semibold text-primary-900 text-sm sm:text-base uppercase">{item.itemTitle}</h4>
                     <p className="text-gray-600 text-xs sm:text-sm mt-1">Quantity: {item.quantity}</p>
-                    <p className="text-primary-600 font-semibold mt-2 text-sm sm:text-base">
-                      ₹{parseFloat(item.priceAtPurchase).toLocaleString()} each
-                    </p>
-                  </div>
-                  <div className="text-left sm:text-right">
-                    <p className="text-base sm:text-lg font-bold text-gray-900">
-                      ₹{(parseFloat(item.priceAtPurchase) * item.quantity).toLocaleString()}
-                    </p>
                   </div>
                 </div>
               )
@@ -147,29 +139,10 @@ const OrderDetail = () => {
           </div>
         </div>
 
-        {/* Order Summary */}
         <div className="bg-white rounded-xl shadow-md p-4 sm:p-6">
-          <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 uppercase">Order Summary</h3>
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <span className="text-gray-600">Subtotal</span>
-              <span className="font-semibold">
-                ₹{parseFloat(order.totalAmount).toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Shipping</span>
-              <span className="font-semibold">Free</span>
-            </div>
-            <div className="border-t pt-2 mt-2">
-              <div className="flex justify-between text-xl font-bold">
-                <span>Total</span>
-                <span className="text-primary-600">
-                  ₹{parseFloat(order.totalAmount).toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </div>
+          <p className="text-sm text-gray-600">
+            Pricing is not shown on order details — contact the studio for any questions about this request.
+          </p>
         </div>
       </div>
     </div>

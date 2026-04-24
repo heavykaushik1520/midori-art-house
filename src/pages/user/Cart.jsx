@@ -9,7 +9,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner'
 import toast from 'react-hot-toast'
 
 const Cart = () => {
-  const { cart, loading, updateCartItem, removeFromCart, getCartTotal } = useCart()
+  const { cart, loading, updateCartItem, removeFromCart } = useCart()
   const { isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
@@ -62,9 +62,7 @@ const Cart = () => {
     )
   }
 
-  const total = getCartTotal()
-  const shipping = total > 1000 ? 0 : 50
-  const finalTotal = total + shipping
+  const itemCount = cart.items.reduce((n, line) => n + line.quantity, 0)
 
   return (
     <div className="section-padding bg-gray-50 min-h-screen">
@@ -104,9 +102,6 @@ const Cart = () => {
                       >
                         {item.title}
                       </Link>
-                      <p className="text-primary-600 font-bold text-lg sm:text-xl mt-2">
-                        ₹{parseFloat(item.price).toLocaleString()}
-                      </p>
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mt-4">
                         <div className="flex items-center border rounded-lg">
                           <button
@@ -130,9 +125,6 @@ const Cart = () => {
                           <Trash2 size={20} />
                         </button>
                       </div>
-                      <p className="text-gray-600 mt-2 text-sm sm:text-base">
-                        Subtotal: ₹{(item.price * item.quantity).toLocaleString()}
-                      </p>
                     </div>
                   </div>
                 </div>
@@ -144,28 +136,14 @@ const Cart = () => {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 lg:sticky lg:top-24">
               <h2 className="text-xl sm:text-2xl font-bold text-primary-900 mb-4 sm:mb-6 uppercase">Order Summary</h2>
-              <div className="space-y-4 mb-6">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal</span>
-                  <span className="font-semibold">₹{total.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Shipping</span>
-                  <span className="font-semibold">
-                    {shipping === 0 ? 'Free' : `₹${shipping}`}
-                  </span>
-                </div>
-                {total < 1000 && (
-                  <p className="text-sm text-primary-600">
-                    Add ₹{(1000 - total).toLocaleString()} more for free shipping!
-                  </p>
-                )}
-                <div className="border-t pt-4">
-                  <div className="flex justify-between text-xl font-bold">
-                    <span>Total</span>
-                    <span className="text-primary-600">₹{finalTotal.toLocaleString()}</span>
-                  </div>
-                </div>
+              <div className="space-y-3 mb-6 text-gray-600 text-sm sm:text-base">
+                <p>
+                  <span className="font-semibold text-gray-900">{itemCount}</span> piece
+                  {itemCount !== 1 ? 's' : ''} in your list.
+                </p>
+                <p className="text-gray-500">
+                  Prices are not shown — works are for viewing and enquiry only.
+                </p>
               </div>
               <button onClick={handleCheckout} className="btn-primary w-full">
                 Proceed to Checkout

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search } from 'lucide-react'
 import { productAPI } from '../../utils/api'
 import ProductCard from '../../components/products/ProductCard'
+import PaginationBar from '../../components/common/PaginationBar'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import { usePaginatedSearchParams } from '../../hooks/usePaginatedSearchParams'
 
@@ -12,8 +13,8 @@ const Jewellary = () => {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [totalPages, setTotalPages] = useState(1)
-  const [sortBy, setSortBy] = useState('createdAt')
-  const [sortOrder, setSortOrder] = useState('DESC')
+  const [sortBy, setSortBy] = useState('displayOrder')
+  const [sortOrder, setSortOrder] = useState('ASC')
   const { page, goToPage } = usePaginatedSearchParams(totalPages, loading)
 
   useEffect(() => {
@@ -64,31 +65,19 @@ const Jewellary = () => {
           </div>
         ) : (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-              {items.map((item) => (
-                <ProductCard key={item.id} item={item} productType="jewellery" path="/jewellery" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+              {items.map((item, idx) => (
+                <ProductCard key={item.id} item={item} path="/jewellery" index={idx} />
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex justify-center gap-2">
-                <button
-                  onClick={() => goToPage((p) => p - 1)}
-                  disabled={page === 1}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Previous
-                </button>
-                <span className="px-4 py-2">Page {page} of {totalPages}</span>
-                <button
-                  onClick={() => goToPage((p) => p + 1)}
-                  disabled={page === totalPages}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              onPrevious={() => goToPage((p) => p - 1)}
+              onNext={() => goToPage((p) => p + 1)}
+              className="mt-2"
+            />
           </>
         )}
       </div>

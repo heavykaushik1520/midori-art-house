@@ -13,7 +13,9 @@ import {
   Shield,
   Menu,
   X,
-  Wine
+  Wine,
+  Layers,
+  GripVertical,
 } from 'lucide-react'
 
 const AdminLayout = () => {
@@ -22,7 +24,11 @@ const AdminLayout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">Checking admin access...</div>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-stone-50 text-stone-600">
+        Checking admin access…
+      </div>
+    )
   }
 
   if (!isAuthenticated || admin?.role !== 'admin') {
@@ -31,9 +37,11 @@ const AdminLayout = () => {
 
   const navItems = [
     { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/admin/categories', label: 'Categories & Products', icon: Layers },
+    { path: '/admin/product-order', label: 'Reorder products', icon: GripVertical },
     { path: '/admin/paintings', label: 'Paintings', icon: Palette },
-    { path: '/admin/jewellery', label: 'jewellery', icon: Gem },
-    { path: '/admin/crafts', label: 'Crafts', icon: Hammer },
+    { path: '/admin/jewellery', label: 'Jewellery', icon: Gem },
+    { path: '/admin/crafts-and-paintings', label: 'Crafts & Paintings', icon: Hammer },
     { path: '/admin/keyholders', label: 'Key Holders', icon: Key },
     { path: '/admin/bottle-arts', label: 'Bottle Arts', icon: Wine },
     { path: '/admin/orders', label: 'Orders', icon: ShoppingBag },
@@ -42,65 +50,81 @@ const AdminLayout = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="flex">
-        {/* Mobile Menu Button */}
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-stone-100/90 via-stone-50 to-primary-50/30">
+      <div className="flex min-h-screen min-w-0">
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white rounded-lg shadow-md"
+          className="lg:hidden fixed top-4 left-4 z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200/80 bg-white/95 text-stone-800 shadow-lg shadow-stone-300/40 backdrop-blur-sm transition-transform active:scale-95"
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
         >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        {/* Sidebar */}
-        <aside className={`${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 fixed lg:static w-64 bg-white shadow-lg min-h-screen left-0 top-0 z-40 transition-transform duration-300`}>
-          <div className="p-5 md:p-6 border-b">
-            <h1 className="text-xl md:text-2xl font-bold text-primary-600 uppercase">Midori Art House</h1>
-            <p className="text-xs md:text-sm text-gray-500 mt-1">Admin Panel</p>
+        <aside
+          className={`${
+            mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          } fixed inset-y-0 left-0 z-40 flex w-[min(17rem,88vw)] flex-col border-r border-stone-200/80 bg-white/95 shadow-xl shadow-stone-300/20 backdrop-blur-md transition-transform duration-300 ease-out lg:inset-y-auto lg:top-0 lg:translate-x-0 lg:w-64 lg:min-h-screen lg:h-auto lg:shadow-none`}
+        >
+          <div className="shrink-0 border-b border-stone-100 bg-gradient-to-br from-white to-stone-50/80 px-5 py-6 md:px-6">
+            <h1 className="font-serif text-xl font-bold tracking-tight text-primary-800 md:text-2xl">
+              Midori Art House
+            </h1>
+            <p className="mt-1 text-xs font-medium uppercase tracking-[0.2em] text-stone-400">
+              Admin
+            </p>
           </div>
-          <nav className="p-4 md:p-5 overflow-y-auto max-h-[calc(100vh-200px)]">
+
+          <nav className="px-3 py-4 md:px-4 md:py-5">
             {navItems.map((item) => {
               const Icon = item.icon
-              const isActive = location.pathname === item.path
+              const isActive =
+                item.path === '/admin/categories'
+                  ? location.pathname.startsWith('/admin/categories')
+                  : item.path === '/admin/product-order'
+                    ? location.pathname.startsWith('/admin/product-order')
+                    : location.pathname === item.path
               return (
                 <Link
                   key={item.path}
                   to={item.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-4 py-2.5 md:py-3 rounded-lg mb-2 transition-colors ${
+                  className={`mb-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 md:px-4 md:py-2.5 md:text-[0.9375rem] ${
                     isActive
-                      ? 'bg-primary-50 text-primary-600 font-semibold'
-                      : 'text-gray-700 hover:bg-gray-100'
+                      ? 'bg-primary-600 text-white shadow-md shadow-primary-600/25 ring-1 ring-primary-500/30'
+                      : 'text-stone-600 hover:bg-stone-100/90 hover:text-primary-900'
                   }`}
                 >
-                  <Icon size={20} />
-                  <span className="text-sm md:text-base">{item.label}</span>
+                  <Icon size={20} className={isActive ? 'text-white' : 'text-stone-500'} strokeWidth={2} />
+                  <span>{item.label}</span>
                 </Link>
               )
             })}
           </nav>
-          <div className="absolute bottom-0 left-0 right-0 p-4 md:p-5 border-t">
+
+          <div className="mt-auto shrink-0 border-t border-stone-100 bg-white/80 p-4 md:p-5">
             <button
+              type="button"
               onClick={logout}
-              className="flex items-center gap-3 px-4 py-2.5 md:py-3 rounded-lg text-red-600 hover:bg-red-50 w-full transition-colors text-sm md:text-base"
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 md:text-[0.9375rem]"
             >
-              <LogOut size={20} />
+              <LogOut size={20} strokeWidth={2} />
               <span>Logout</span>
             </button>
           </div>
         </aside>
 
-        {/* Mobile Overlay */}
         {mobileMenuOpen && (
-          <div
-            className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-30"
+          <button
+            type="button"
+            className="fixed inset-0 z-30 bg-stone-900/40 backdrop-blur-[2px] lg:hidden"
+            aria-label="Close menu"
             onClick={() => setMobileMenuOpen(false)}
           />
         )}
 
-        {/* Main Content */}
-        <main className="flex-1 w-full lg:ml-64">
-          <div className="p-4 sm:p-6 md:p-6 lg:p-8 max-w-[1600px] mx-auto">
+        <main className="min-h-screen min-w-0 flex-1 overflow-x-hidden lg:ml-64 lg:min-h-0">
+          <div className="mx-auto w-full min-w-0 max-w-[min(100%,88rem)] px-4 pb-10 pt-16 sm:px-6 sm:pt-6 md:px-8 md:pb-12 md:pt-8 lg:pt-10">
             <Outlet />
           </div>
         </main>

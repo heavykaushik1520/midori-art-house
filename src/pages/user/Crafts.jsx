@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search } from 'lucide-react'
 import { productAPI } from '../../utils/api'
 import ProductCard from '../../components/products/ProductCard'
+import PaginationBar from '../../components/common/PaginationBar'
 import LoadingSpinner from '../../components/common/LoadingSpinner'
 import { usePaginatedSearchParams } from '../../hooks/usePaginatedSearchParams'
 
@@ -12,8 +13,8 @@ const Crafts = () => {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [totalPages, setTotalPages] = useState(1)
-  const [sortBy, setSortBy] = useState('createdAt')
-  const [sortOrder, setSortOrder] = useState('DESC')
+  const [sortBy, setSortBy] = useState('displayOrder')
+  const [sortOrder, setSortOrder] = useState('ASC')
   const { page, goToPage } = usePaginatedSearchParams(totalPages, loading)
 
   useEffect(() => {
@@ -51,7 +52,7 @@ const Crafts = () => {
     <div className="section-padding bg-gray-50 min-h-screen">
       <div className="container-custom">
         <div className="mb-6 sm:mb-8 mt-5">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-900 mb-3 sm:mb-4 uppercase">Crafts</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-900 mb-3 sm:mb-4 uppercase">Crafts And Paintings</h1>
           <p className="text-sm sm:text-base text-gray-600">Unique handcrafted items</p>
         </div>
 
@@ -65,31 +66,19 @@ const Crafts = () => {
           </div>
         ) : (
           <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-              {items.map((item) => (
-                <ProductCard key={item.id} item={item} productType="craft" path="/crafts" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+              {items.map((item, idx) => (
+                <ProductCard key={item.id} item={item} path="/crafts-and-paintings" index={idx} />
               ))}
             </div>
 
-            {totalPages > 1 && (
-              <div className="flex justify-center gap-2">
-                <button
-                  onClick={() => goToPage((p) => p - 1)}
-                  disabled={page === 1}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Previous
-                </button>
-                <span className="px-4 py-2">Page {page} of {totalPages}</span>
-                <button
-                  onClick={() => goToPage((p) => p + 1)}
-                  disabled={page === totalPages}
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              onPrevious={() => goToPage((p) => p - 1)}
+              onNext={() => goToPage((p) => p + 1)}
+              className="mt-2"
+            />
           </>
         )}
       </div>
